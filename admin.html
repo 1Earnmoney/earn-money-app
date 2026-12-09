@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>لوحة التحكم</title>
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="center" id="loginView">
+  <form class="form stack" id="loginForm" style="width:100%;max-width:384px">
+    <h1 style="text-align:right;font-size:1.25rem">دخول لوحة التحكم</h1>
+    <label class="field"><span>المستودع (اسم-المستخدم/اسم-المشروع)</span>
+      <input id="repo" dir="ltr" autocomplete="off"></label>
+    <label class="field"><span>توكن GitHub</span>
+      <input id="token" type="password" dir="ltr" autocomplete="off"></label>
+    <button class="btn" id="loginBtn" type="submit">دخول</button>
+    <p class="status" id="loginStatus"></p>
+  </form>
+</div>
+
+<main class="wrap wide" id="editView" hidden>
+  <h1 style="text-align:right;font-size:1.5rem">لوحة التحكم</h1>
+  <section class="form stack" id="fields"></section>
+  <button class="btn" id="saveBtn">حفظ التعديلات</button>
+  <p class="status" id="saveStatus"></p>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const FILE = "config.json";
+const LABELS = {
+  siteName: "اسم الموقع", badge: "الشريط العلوي", noticeTitle: "عنوان التنبيه",
+  noticeText: "نص التنبيه", promoCode: "كود البرومو", platformName: "اسم المنصة",
+  registerUrl: "رابط التسجيل", registerLabel: "نص زر التسجيل",
+  telegramUrl: "رابط قناة التلجرام", telegramLabel: "نص زر التلجرام", footerText: "النص السفلي",
+};
+let cfg = {}, sha = "", branch = "main", repo = "", token = "";
+
+// استنتاج المستودع تلقائياً من رابط github.io
+(() => {
+  let saved = ""; try { saved = localStorage.getItem("gh_repo") || ""; } catch (_) {}
+  const m = location.hostname.match(/^([^.]+)\.github\.io$/);
+  const guess = m ? m[1] + "/" + (location.pathname.split("/")[1] || m[1] + ".github.io") : "";
+  $("repo").value = saved || guess;
+})();
+
+const b64 = (t) => { let s = ""; new TextEncoder().encode(t).forEach((b) => (s += String.fromCharCode(b))); return btoa(s); };
+const unb64 = (b) => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g, "")), (c) => c.charCodeAt(0)));
+const gh = (path, init = {}) => fetch("https://api.github.com" + path, {
+  ...init, cache: "no-store",
+  headers: { Accept: "application/vnd.github+json", Authorization: "Bearer " + token, "X-GitHub-Api-Version": "2022-11-28", ...(init.headers || {}) },
+});
+
+async function readFile() {
+  const r = await gh(`/repos/${repo}/contents/${FILE}?ref=${encodeURIComponent(branch)}`);
+  if (!r.ok) throw new Error("ما قدرت أقرأ ملف config.json (" + r.status + ")");
+  const j = await r.json();
+  sha = j.sha;
+  cfg = JSON.parse(unb64(j.content));
+}
+
+$("loginForm").onsubmit = async (e) => {
+  e.preventDefault();
+  $("loginBtn").disabled = true; $("loginStatus").textContent = "";
+  try {
+    repo = $("repo").value.trim(); token = $("token").value.trim();
+    const r = await gh(`/repos/${repo}`);
+    if (r.status === 401) throw new Error("التوكن غير صحيح أو منتهي");
+    if (!r.ok) throw new Error("ما لقيت المستودع، تأكد من الاسم والصلاحيات");
+    const info = await r.json();
+    if (info.permissions && !info.permissions.push) throw new Error("التوكن ما عنده صلاحية كتابة (Contents: Read and write)");
+    branch = info.default_branch || "main";
+    await readFile();
+    try { localStorage.setItem("gh_repo", repo); } catch (_) {}
+    render();
+  } catch (err) {
+    $("loginStatus").textContent = "❌ " + err.message;
+  } finally { $("loginBtn").disabled = false; }
+};
+
+function render() {
+  const box = $("fields"); box.innerHTML = "";
+  for (const k of Object.keys(LABELS)) {
+    const label = document.createElement("label"); label.className = "field";
+    const span = document.createElement("span"); span.textContent = LABELS[k];
+    const input = document.createElement(k === "noticeText" ? "textarea" : "input");
+    if (k === "noticeText") input.rows = 3;
+    input.dir = "auto"; input.value = cfg[k] ?? "";
+    input.oninput = () => (cfg[k] = input.value);
+    label.append(span, input); box.append(label);
+  }
+  $("loginView").hidden = true; $("editView").hidden = false;
+}
+
+$("saveBtn").onclick = async () => {
+  $("saveBtn").disabled = true; $("saveStatus").textContent = "";
+  try {
+    const r = await gh(`/repos/${repo}/contents/${FILE}`, {
+      method: "PUT",
+      body: JSON.stringify({ message: "تحديث محتوى الموقع من لوحة التحكم", content: b64(JSON.stringify(cfg, null, 2) + "\n"), sha, branch }),
+    });
+    if (r.status === 409 || r.status === 422) {
+      const mine = { ...cfg }; await readFile(); cfg = mine;
+      throw new Error("حصل تعارض، اضغط حفظ مرة ثانية");
+    }
+    if (!r.ok) throw new Error("فشل الحفظ (" + r.status + ")");
+    sha = (await r.json()).content.sha;
+    $("saveStatus").textContent = "✅ تم الحفظ. التعديلات تظهر في الموقع خلال دقيقة تقريباً";
+  } catch (err) {
+    $("saveStatus").textContent = "❌ " + err.message;
+  } finally { $("saveBtn").disabled = false; }
+};
+</script>
+</body>
+</html>

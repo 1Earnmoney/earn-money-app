@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>geftsport</title>
+<meta name="description" content="geftsport">
+<link rel="icon" href="favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wrap" id="app" hidden>
+  <h1 id="siteName"></h1>
+  <div class="badge" id="badge"></div>
+  <section class="card gold"><h2 id="noticeTitle"></h2><p class="muted" id="noticeText"></p></section>
+  <section class="card">
+    <p class="small">🎟️ Promo Code</p>
+    <p class="promo" id="promoCode"></p>
+    <button class="btn gold" id="copyBtn">نسخ الكود 📋</button>
+  </section>
+  <a class="btn" id="registerBtn" target="_blank" rel="noopener noreferrer"></a>
+  <a class="btn tg" id="telegramBtn" target="_blank" rel="noopener noreferrer"></a>
+  <p class="foot" id="footerText"></p>
+</main>
+
+<div class="overlay" id="modal" hidden>
+  <div class="modal">
+    <button class="x" id="closeX" aria-label="إغلاق">✕</button>
+    <h2 id="mTitle"></h2>
+    <p class="muted" id="mText"></p>
+    <p style="font-weight:700;margin-bottom:16px">🎟️ Promo Code: <span style="color:var(--gold)" id="mCode"></span></p>
+    <div class="grid2">
+      <button class="btn gold" id="mCopy"></button>
+      <a class="btn" id="mRegister" target="_blank" rel="noopener noreferrer">التسجيل الآن ↗</a>
+    </div>
+    <a class="btn tg" id="mTelegram" target="_blank" rel="noopener noreferrer"></a>
+    <button class="btn ghost" id="closeBtn" style="margin-top:8px">متابعة</button>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const safeUrl = (u) => (/^https?:\/\//i.test(u) ? u : "#");
+
+fetch("config.json?v=" + Date.now(), { cache: "no-store" })
+  .then((r) => r.json())
+  .then((c) => {
+    document.title = c.siteName;
+    for (const k of ["siteName", "badge", "noticeTitle", "noticeText", "promoCode", "footerText"]) $(k).textContent = c[k];
+    $("registerBtn").textContent = c.registerLabel;
+    $("registerBtn").href = safeUrl(c.registerUrl);
+    $("telegramBtn").textContent = c.telegramLabel;
+    $("telegramBtn").href = safeUrl(c.telegramUrl);
+    $("mTitle").textContent = c.noticeTitle;
+    $("mText").textContent = c.noticeText;
+    $("mCode").textContent = c.promoCode;
+    $("mRegister").href = safeUrl(c.registerUrl);
+    $("mTelegram").textContent = c.telegramLabel;
+    $("mTelegram").href = safeUrl(c.telegramUrl);
+    $("mCopy").textContent = "نسخ " + c.promoCode + " 📋";
+
+    const copy = async (btn, done, back) => {
+      try { await navigator.clipboard.writeText(c.promoCode); } catch (_) {}
+      btn.textContent = done;
+      setTimeout(() => (btn.textContent = back), 1500);
+    };
+    $("copyBtn").onclick = () => copy($("copyBtn"), "تم النسخ ✅", "نسخ الكود 📋");
+    $("mCopy").onclick = () => copy($("mCopy"), "تم ✅", "نسخ " + c.promoCode + " 📋");
+    const close = () => ($("modal").hidden = true);
+    $("closeX").onclick = close;
+    $("closeBtn").onclick = close;
+    $("app").hidden = false;
+    $("modal").hidden = false;
+  })
+  .catch(() => {
+    document.body.innerHTML = '<p class="loading">حدث خطأ، حاول مرة أخرى</p>';
+  });
+</script>
+</body>
+</html>
