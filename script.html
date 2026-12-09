@@ -41,7 +41,9 @@ h1{font-size:clamp(1.7rem,7vw,2.3rem);line-height:1.5;font-weight:900;color:#fff
 .reveal-head{display:flex;justify-content:space-between;gap:10px;color:#c8bfd0;font-size:.9rem}
 .reveal-card h2{color:white;font-size:1.6rem;margin:20px 0 4px}
 .hint{color:#a99eaf;line-height:1.7;margin:0 0 20px}
-.rows{display:flex;flex-direction:column;gap:5px;margin:16px 0}
+.rows{display:flex;flex-direction:column;gap:7px;margin:16px 0}
+.apple-row-wrap{display:grid;grid-template-columns:68px minmax(0,1fr);align-items:center;gap:7px;direction:ltr}
+.row-multiplier{display:grid;place-items:center;min-height:42px;padding:4px 3px;border:1px solid #8d6428;border-radius:11px;background:linear-gradient(145deg,#382719,#211820);color:#ffd34e;font-size:.88rem;font-weight:900;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
 .apple-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:5px 7px;border:1px solid #343342;border-radius:15px;background:linear-gradient(110deg,#171824,#11121c)}
 .apple-slot{aspect-ratio:1;min-width:0;border-radius:11px;display:grid;place-items:center;background:linear-gradient(145deg,#252637,#191a27);border:1px solid #3a3c4e;pointer-events:none;user-select:none;animation:appleIn .3s ease both}
 .apple-slot img{width:88%;height:88%;object-fit:contain;display:block;filter:drop-shadow(0 3px 5px #0006)}
@@ -52,7 +54,7 @@ h1{font-size:clamp(1.7rem,7vw,2.3rem);line-height:1.5;font-weight:900;color:#fff
 .actions .main-btn{min-height:65px;font-size:1.03rem;border-radius:20px}
 .main-btn:disabled{opacity:.55;cursor:wait}
 .small-footer{color:#8d8191;text-align:center;font-size:.78rem;padding:0 10px}
-@media(max-width:390px){.activation-card{padding:23px 17px 25px}.brand-icon{width:112px;height:112px;font-size:4.3rem}.field-input{height:66px}.main-btn{min-height:72px}.apple-row{gap:6px;padding:7px}.apple-slot{border-radius:10px}}
+@media(max-width:390px){.activation-card{padding:23px 17px 25px}.brand-icon{width:112px;height:112px;font-size:4.3rem}.field-input{height:66px}.main-btn{min-height:72px}.apple-row-wrap{grid-template-columns:62px minmax(0,1fr);gap:5px}.row-multiplier{font-size:.8rem;min-height:38px}.apple-row{gap:6px;padding:7px}.apple-slot{border-radius:10px}}
 
 .notice-panel{position:relative;display:grid;grid-template-columns:1fr 78px;align-items:center;gap:12px;padding:22px 20px;border:2px solid #9a6928;border-radius:30px;background:radial-gradient(circle at 15% 10%,#552817 0,#3a1b17 48%,#2b1518 100%);box-shadow:0 12px 34px #0008,inset 0 0 28px #ffb52b12;overflow:hidden}
 .notice-panel:before{content:"";position:absolute;inset:5px;border:1px solid #d99a3b55;border-radius:24px;pointer-events:none}
@@ -138,10 +140,17 @@ h1{font-size:clamp(1.7rem,7vw,2.3rem);line-height:1.5;font-weight:900;color:#fff
  $("errorClose").addEventListener("click",()=>$("errorModal").hidden=true);
  $("errorModal").addEventListener("click",e=>{if(e.target===$("errorModal"))$("errorModal").hidden=true});
  function makeRows(show=false){
-  const counts=[1,2,3,3,3],root=$("rows");root.textContent="";
-  counts.forEach((amount,index)=>{
+  // الصف الأول والمضاعف الأول في الأسفل، ثم تصاعدياً حتى الصف الخامس في الأعلى.
+  const counts=[1,2,3,3,3];
+  const multipliers=Array.isArray(cfg.rowMultipliers)&&cfg.rowMultipliers.length===5
+   ?cfg.rowMultipliers:["×1.54","×1.93","×2.41","×4.02","×6.71"];
+  const root=$("rows");root.textContent="";
+  for(let index=4;index>=0;index--){
+   const wrap=document.createElement("div");wrap.className="apple-row-wrap";
+   const multiplier=document.createElement("div");multiplier.className="row-multiplier";
+   multiplier.textContent=multipliers[index];wrap.appendChild(multiplier);
    const line=document.createElement("div");line.className="apple-row";
-   const positions=new Set();while(positions.size<amount)positions.add(Math.floor(Math.random()*5));
+   const positions=new Set();while(positions.size<counts[index])positions.add(Math.floor(Math.random()*5));
    for(let col=0;col<5;col++){
     const tile=document.createElement("div");
     tile.className="apple-slot"+(show?"":" covered");
@@ -157,8 +166,8 @@ h1{font-size:clamp(1.7rem,7vw,2.3rem);line-height:1.5;font-weight:900;color:#fff
     }
     line.appendChild(tile);
    }
-   root.appendChild(line);
-  });
+   wrap.appendChild(line);root.appendChild(wrap);
+  }
  }
  function reveal(){
   makeRows(true);hasReveal=true;
