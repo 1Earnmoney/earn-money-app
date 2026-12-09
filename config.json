@@ -27,7 +27,7 @@
   "scriptRegisterUrl": "https://example.com",
   "idPlaceholder": "أدخل الـ ID الخاص بك",
   "codePlaceholder": "أدخل كود التفعيل",
-  "activateLabel": "🚀 دخول الاسكربت",
+  "activateLabel": "🚀 ابدأ",
   "idErrorTitle": "خطأ في الـ ID",
   "idErrorMessage": "أدخل رقم ID صحيح مكون من أرقام فقط.",
   "idErrorButton": "حسناً",
@@ -39,8 +39,8 @@
   "resetMessage": "جارٍ تجهيز كشف جديد...",
   "revealLabel": "🔍 اكشف",
   "newRevealLabel": "✨ اكشف جديد",
-  "revealHint": "اضغط اكشف لعرض ترتيب عشوائي",
+  "revealHint": "تم عرض ترتيب التفاحات",
   "revealLoadingText": "⏳ انتظر {seconds} ثواني...",
-  "revealReadyText": "✅ تم إنشاء ترتيب عشوائي جديد",
+  "revealReadyText": "✅ ظهر ترتيب جديد",
   "rowLabel": "الصف"
 }

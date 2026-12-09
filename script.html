@@ -3,117 +3,159 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#11101a">
-<title>تفعيل الاسكربت</title>
+<meta name="theme-color" content="#09060c">
+<title>SCRIPT APPLE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap">
 <link rel="stylesheet" href="style.css">
 <style>
-  .script-wrap{max-width:480px}
-  .eyebrow{color:var(--muted-foreground);font-size:.82rem;letter-spacing:.08em}
-  .field input{margin-bottom:4px}
-  .field input:focus{outline:2px solid var(--gold);outline-offset:1px}
-  .result-panel{display:none;text-align:center}
-  .result-panel.show{display:block}
-  .apple-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:18px 0}
-  .apple{min-height:54px;border:1px solid var(--border);border-radius:12px;background:var(--muted);font-size:1.5rem}
-  .apple.revealed{border-color:var(--gold);background:color-mix(in oklch,var(--gold) 15%,var(--card))}
-  .status{min-height:26px}
-  .note{font-size:.78rem;line-height:1.8;color:var(--muted-foreground)}
-  .hidden{display:none!important}
+:root{--pink:#ff245b;--orange:#ff8a00;--gold:#ffd34e}
+body{font-family:Cairo,system-ui,sans-serif;background:radial-gradient(ellipse at 50% 35%,#26101e 0,#100812 42%,#070509 100%);padding:26px 16px;overflow-x:hidden}
+body:before,body:after{content:"";position:fixed;width:190px;height:190px;border-radius:50%;filter:blur(90px);opacity:.16;pointer-events:none;animation:glow 6s ease-in-out infinite alternate}
+body:before{background:#ff174f;top:10%;left:-90px}body:after{background:#ff8a00;right:-100px;bottom:8%;animation-delay:2s}
+@keyframes glow{to{transform:scale(1.45);opacity:.3}}
+.page{max-width:520px;margin:0 auto;position:relative;z-index:1;display:flex;flex-direction:column;gap:22px}
+.register-box,.activation-card,.reveal-card{border:1px solid #392538;border-radius:32px;background:linear-gradient(145deg,rgba(25,19,35,.97),rgba(15,10,20,.97));box-shadow:0 18px 60px #0008,inset 0 0 30px #ff245b08}
+.register-box{padding:14px}
+.register-link,.main-btn{display:flex;justify-content:center;align-items:center;gap:10px;width:100%;min-height:66px;border:0;border-radius:24px;color:white;text-decoration:none;font:900 1.08rem Cairo,sans-serif;background:linear-gradient(110deg,#ff245b,#c90b43);box-shadow:0 14px 35px #f3155533;cursor:pointer;transition:transform .2s,filter .2s}
+.main-btn:active,.register-link:active{transform:scale(.98);filter:brightness(1.12)}
+.activation-card{padding:28px 24px 32px;text-align:center;border-color:#812044;box-shadow:0 18px 60px #0008,0 0 35px #ff1d5520,inset 0 0 40px #ff245b08;animation:cardIn .65s ease both}
+@keyframes cardIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.brand-icon{width:130px;height:130px;margin:0 auto 25px;border:2px solid #9b650b;border-radius:38px;display:grid;place-items:center;background:linear-gradient(145deg,#50162f,#230d20);box-shadow:inset 0 0 30px #ff246022,0 12px 35px #0005;font-size:5rem;animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-7px)}}
+h1{font-size:clamp(1.7rem,7vw,2.3rem);line-height:1.5;font-weight:900;color:#fff;margin:0 0 8px}
+.version{font-size:1.8rem;color:#fff;font-weight:900;margin:2px 0 10px}
+.subtitle{font-size:1rem;line-height:1.5;font-weight:900;letter-spacing:.1em;color:var(--gold);margin:12px 0 28px;direction:ltr}
+.fields{display:flex;flex-direction:column;gap:14px;margin:0 auto 22px}
+.field-input{width:100%;height:72px;border:2px solid #242027;border-radius:24px;background:#08070b;color:#fff;padding:0 20px;text-align:right;font:700 1.12rem Cairo,sans-serif;outline:none;transition:border .2s,box-shadow .2s}
+.field-input:focus{border-color:#8f3152;box-shadow:0 0 0 4px #ff245b12}
+.field-input::placeholder{color:#9ba8bd;opacity:1}
+.main-btn{min-height:78px;border-radius:28px;font-size:1.3rem;background:linear-gradient(105deg,#ff245b,#e51a42 55%,#ff8a00);box-shadow:0 16px 36px #ff245b35}
+[hidden]{display:none!important}
+.modal-backdrop{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px;background:#050308d9;backdrop-filter:blur(9px)}
+.error-modal{width:100%;max-width:480px;padding:38px 24px 26px;border-radius:44px;border:2px solid #87520b;text-align:center;background:linear-gradient(145deg,#171321,#110b16);box-shadow:0 18px 65px #ff18402b}
+.warning-icon{width:100px;height:100px;margin:0 auto 26px;border:3px solid #ff9d00;border-radius:30px;background:#382313;display:grid;place-items:center;font-size:3.3rem}
+.error-modal h2{font-size:1.9rem;color:#ffd34e;margin:0 0 20px;font-weight:900}
+.error-modal p{font-size:1.2rem;color:#c8cbd6;font-weight:700;line-height:1.8;margin:0 0 24px}
+.reveal-card{padding:22px;border-color:#812044;text-align:center;animation:cardIn .4s ease both}
+.reveal-head{display:flex;justify-content:space-between;gap:10px;color:#c8bfd0;font-size:.9rem}
+.reveal-card h2{color:white;font-size:1.6rem;margin:20px 0 4px}
+.hint{color:#a99eaf;line-height:1.7;margin:0 0 20px}
+.rows{display:flex;flex-direction:column;gap:12px;margin:20px 0}
+.apple-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;padding:10px;border:1px solid #392538;border-radius:18px;background:#0c0811}
+.apple-slot{aspect-ratio:1;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#341528,#1b1020);font-size:clamp(1.5rem,7vw,2.15rem);animation:appleIn .35s ease both}
+.apple-slot.eaten{background:linear-gradient(145deg,#3d1729,#1d101b);border:1px solid #b63d5b;filter:drop-shadow(0 0 8px #ff245b55)}
+@keyframes appleIn{from{opacity:0;transform:scale(.65) rotate(-12deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+.row-caption{color:#d9c9d8;font-size:.78rem;margin-top:5px}
+.status{min-height:28px;color:#ffd34e;font-weight:800}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.actions .main-btn{min-height:65px;font-size:1.03rem;border-radius:20px}
+.main-btn:disabled{opacity:.55;cursor:wait}
+.small-footer{color:#8d8191;text-align:center;font-size:.78rem;padding:0 10px}
+@media(max-width:390px){.activation-card{padding:23px 17px 25px}.brand-icon{width:112px;height:112px;font-size:4.3rem}.field-input{height:66px}.main-btn{min-height:72px}.apple-row{gap:6px;padding:7px}.apple-slot{border-radius:10px}}
 </style>
 </head>
 <body>
-<main class="wrap script-wrap">
-  <h1>SCRIPT APPLE</h1>
-  <div class="badge">🔐 تفعيل الدخول إلى الاسكربت</div>
-
-  <section class="form stack" id="activation">
-    <p class="eyebrow">أدخل بيانات التفعيل للمتابعة</p>
-    <label class="field">
-      <span>أدخل الـ ID الخاص بك</span>
-      <input id="userId" inputmode="numeric" autocomplete="off" placeholder="مثال: 12345678">
-    </label>
-    <label class="field">
-      <span>أدخل كود التفعيل</span>
-      <input id="activationCode" type="password" autocomplete="off" placeholder="كود التفعيل">
-    </label>
-    <button class="btn gold" id="activateBtn">دخول الاسكربت 🚀</button>
-    <p class="status" id="activationStatus" aria-live="polite"></p>
-  </section>
-
-  <section class="card result-panel" id="scriptPanel">
-    <p class="eyebrow">APPLE OF FORTUNE</p>
-    <h2>تم تفعيل الدخول</h2>
-    <p class="muted">ID: <strong id="shownId"></strong></p>
-    <p class="note">اختر خانة لكشف رمز عشوائي. هذه محاكاة ترفيهية فقط وليست توقعاً لنتائج أي منصة.</p>
-    <div class="apple-grid" id="appleGrid"></div>
-    <p class="status" id="revealStatus" aria-live="polite">اضغط على إحدى الخانات</p>
-    <div class="stack">
-      <button class="btn gold" id="resetBtn">إعادة ↻</button>
-      <button class="btn ghost" id="backBtn">تسجيل خروج</button>
-    </div>
-  </section>
-
-  <p class="foot">© SCRIPT APPLE • النتائج عشوائية وغير مرتبطة بأي منصة خارجية</p>
+<main class="page">
+ <section class="register-box" id="registerBox"><a class="register-link" id="registerLink" href="#" target="_blank" rel="noopener">↗ <span id="registerLabel">التسجيل</span></a></section>
+ <section class="activation-card" id="activation">
+  <div class="brand-icon" id="brandIcon">🍎</div>
+  <h1 id="scriptName">SCRIPT APPLE، تفعيل</h1>
+  <div class="version" id="scriptVersion">V88</div>
+  <div class="subtitle" id="scriptSubtitle">AZIMUTBET · APPLE OF FORTUNE</div>
+  <div class="fields">
+   <input class="field-input" id="userId" type="text" inputmode="numeric" autocomplete="off" placeholder="أدخل الـ ID الخاص بك">
+   <input class="field-input" id="activationCode" type="password" autocomplete="off" placeholder="أدخل كود التفعيل">
+  </div>
+  <button class="main-btn" id="activateBtn">🚀 دخول الاسكربت</button>
+ </section>
+ <section class="reveal-card" id="revealPanel" hidden>
+  <div class="reveal-head"><span>🪪 <b id="shownId"></b></span><span>🍎 APPLE</span></div>
+  <h2 id="gameTitle">كشف التفاح</h2>
+  <p class="hint" id="gameHint">ترتيب عشوائي للعرض فقط</p>
+  <div class="rows" id="rows"></div>
+  <p class="status" id="status" aria-live="polite">اضغط اكشف لعرض الترتيب</p>
+  <div class="actions">
+   <button class="main-btn" id="revealBtn">🔍 اكشف</button>
+   <button class="main-btn" id="newRevealBtn" disabled>✨ اكشف جديد</button>
+  </div>
+ </section>
+ <footer class="small-footer" id="scriptFooter">APPLE OF FORTUNE</footer>
 </main>
+<div class="modal-backdrop" id="errorModal" hidden>
+ <section class="error-modal" role="alertdialog" aria-modal="true">
+  <div class="warning-icon">⚠️</div><h2 id="errorTitle">خطأ في الـ ID</h2>
+  <p id="errorMessage">أدخل رقم ID صحيح مكون من أرقام فقط.</p>
+  <button class="main-btn" id="errorClose">حسناً</button>
+ </section>
+</div>
 <script>
 (() => {
-  "use strict";
-  const ACTIVATION_CODE = "sport267";
-  const $ = (id) => document.getElementById(id);
-  const activation = $("activation");
-  const panel = $("scriptPanel");
-  let opened = new Set();
-
-  function makeGrid() {
-    const grid = $("appleGrid");
-    grid.textContent = "";
-    opened = new Set();
-    $("revealStatus").textContent = "اضغط على إحدى الخانات";
-    for (let i = 0; i < 10; i++) {
-      const button = document.createElement("button");
-      button.className = "apple";
-      button.type = "button";
-      button.textContent = "？";
-      button.setAttribute("aria-label", "كشف الخانة " + (i + 1));
-      button.addEventListener("click", () => {
-        if (opened.has(i)) return;
-        opened.add(i);
-        button.classList.add("revealed");
-        button.textContent = Math.random() < 0.5 ? "🍎" : "💣";
-        $("revealStatus").textContent = "تم الكشف — نتيجة عشوائية";
-        button.disabled = true;
-      });
-      grid.appendChild(button);
-    }
-  }
-
-  $("activateBtn").addEventListener("click", () => {
-    const id = $("userId").value.trim();
-    const code = $("activationCode").value.trim();
-    if (!id) {
-      $("activationStatus").textContent = "⚠️ أدخل الـ ID أولاً";
-      $("userId").focus();
-      return;
-    }
-    if (code !== ACTIVATION_CODE) {
-      $("activationStatus").textContent = "❌ كود التفعيل غير صحيح";
-      $("activationCode").focus();
-      return;
-    }
-    $("shownId").textContent = id;
-    $("activationStatus").textContent = "";
-    activation.classList.add("hidden");
-    panel.classList.add("show");
-    makeGrid();
+ "use strict";
+ const $=id=>document.getElementById(id);
+ const defaults={
+  activationCode:"sport267",scriptName:"SCRIPT APPLE، تفعيل",scriptVersion:"V88",scriptSubtitle:"AZIMUTBET · APPLE OF FORTUNE",scriptIcon:"🍎",
+  scriptRegisterLabel:"التسجيل في AzimutBet",scriptRegisterUrl:"",idPlaceholder:"أدخل الـ ID الخاص بك",codePlaceholder:"أدخل كود التفعيل",activateLabel:"🚀 دخول الاسكربت",
+  revealLabel:"🔍 اكشف",newRevealLabel:"✨ اكشف جديد",revealHint:"اضغط اكشف لعرض ترتيب عشوائي",revealLoadingText:"⏳ انتظر {seconds} ثواني...",revealReadyText:"✅ تم إنشاء ترتيب عشوائي جديد",
+  idErrorTitle:"خطأ في الـ ID",idErrorMessage:"أدخل رقم ID صحيح مكون من أرقام فقط.",idErrorButton:"حسناً",codeErrorTitle:"كود التفعيل غير صحيح",codeErrorMessage:"تأكد من كود التفعيل وحاول مرة ثانية.",
+  gameTitle:"كشف التفاح",gameHint:"ترتيب عشوائي للعرض فقط، وليس توقعاً لنتائج أي منصة.",scriptFooter:"APPLE OF FORTUNE",resetDelay:3000
+ };
+ let cfg={...defaults},timer=null,remaining=0,hasReveal=false;
+ const set=(id,v)=>$(id).textContent=v==null?"":String(v);
+ function digits(s){return s.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d));}
+ function error(title,msg){set("errorTitle",title);set("errorMessage",msg);set("errorClose",cfg.idErrorButton||"حسناً");$("errorModal").hidden=false;}
+ $("errorClose").addEventListener("click",()=>$("errorModal").hidden=true);
+ $("errorModal").addEventListener("click",e=>{if(e.target===$("errorModal"))$("errorModal").hidden=true});
+ function makeRows(){
+  const counts=[1,2,3,3,3],root=$("rows");root.textContent="";
+  counts.forEach((amount,index)=>{
+   const row=document.createElement("div");
+   const line=document.createElement("div");line.className="apple-row";
+   const positions=new Set();while(positions.size<amount)positions.add(Math.floor(Math.random()*5));
+   for(let col=0;col<5;col++){
+    const apple=document.createElement("div");apple.className="apple-slot"+(positions.has(col)?" eaten":"");
+    if(positions.has(col)){
+     apple.classList.add("eaten");apple.title="تفاحة متآكلة";
+     apple.innerHTML='<svg viewBox="0 0 64 64" width="42" height="42" aria-label="تفاحة متآكلة"><path d="M33 15c-1-7 3-11 9-13" fill="none" stroke="#ffd34e" stroke-width="4" stroke-linecap="round"/><path d="M31 16C19 7 9 14 10 25C-1 32 7 55 23 58c5 1 7-2 10-2s6 3 11 1c10-3 16-17 12-27-3-8-11-12-19-10-3 1-4 1-6-4Z" fill="#ff245b" stroke="#ffd34e" stroke-width="3"/><path d="M10 30c-5 1-7 7-4 11 3 4 7 3 10 0-3-3-4-7-6-11Z" fill="#100812"/><path d="M21 18c-4-5-10-3-11 2" fill="none" stroke="#ff9aab" stroke-width="3" stroke-linecap="round"/></svg>';
+    } else { apple.textContent="🍏"; }
+    line.appendChild(apple);
+   }
+   const caption=document.createElement("div");caption.className="row-caption";caption.textContent="الصف "+(index+1);
+   row.append(line,caption);root.appendChild(row);
   });
-
-  $("resetBtn").addEventListener("click", makeGrid);
-  $("backBtn").addEventListener("click", () => {
-    panel.classList.remove("show");
-    activation.classList.remove("hidden");
-    $("activationCode").value = "";
-    $("activationStatus").textContent = "";
-  });
+ }
+ function reveal(){
+  makeRows();hasReveal=true;$("newRevealBtn").disabled=false;set("status",cfg.revealReadyText||"تم الكشف");
+ }
+ function startNewReveal(){
+  if(timer)return;
+  remaining=3;$("newRevealBtn").disabled=true;$("revealBtn").disabled=true;
+  const tick=()=>{set("status",(cfg.revealLoadingText||"انتظر {seconds} ثواني...").replace("{seconds}",remaining));remaining--;
+   if(remaining<0){clearInterval(timer);timer=null;$("revealBtn").disabled=false;reveal();}
+  };
+  tick();timer=setInterval(tick,1000);
+ }
+ function activate(){
+  const id=digits($("userId").value.trim()),code=$("activationCode").value.trim();
+  if(!id||!/^[0-9]+$/.test(id)){error(cfg.idErrorTitle,cfg.idErrorMessage);return;}
+  if(code!==String(cfg.activationCode)){error(cfg.codeErrorTitle,cfg.codeErrorMessage);return;}
+  set("shownId",cfg.showId===false||cfg.showId==="false"?"تم التفعيل":id);
+  $("activation").hidden=true;$("registerBox").hidden=true;$("revealPanel").hidden=false;
+  $("revealBtn").disabled=false;$("newRevealBtn").disabled=true;set("status",cfg.revealHint||"اضغط اكشف لعرض الترتيب");
+ }
+ $("activateBtn").addEventListener("click",activate);
+ $("userId").addEventListener("keydown",e=>{if(e.key==="Enter")$("activationCode").focus()});
+ $("activationCode").addEventListener("keydown",e=>{if(e.key==="Enter")activate()});
+ $("revealBtn").addEventListener("click",reveal);
+ $("newRevealBtn").addEventListener("click",startNewReveal);
+ fetch("config.json?v="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("config");return r.json()}).then(data=>{
+  cfg={...defaults,...data};document.title=cfg.scriptName||"SCRIPT APPLE";
+  set("brandIcon",cfg.scriptIcon||"🍎");set("scriptName",cfg.scriptName);set("scriptVersion",cfg.scriptVersion);set("scriptSubtitle",cfg.scriptSubtitle);
+  $("userId").placeholder=cfg.idPlaceholder;$("activationCode").placeholder=cfg.codePlaceholder;set("activateBtn",cfg.activateLabel);
+  set("registerLabel",cfg.scriptRegisterLabel);$("registerLink").href=/^https?:\/\//i.test(cfg.scriptRegisterUrl||"")?cfg.scriptRegisterUrl:"#";
+  $("registerBox").hidden=!cfg.scriptRegisterUrl;set("gameTitle",cfg.gameTitle);set("gameHint",cfg.gameHint);set("scriptFooter",cfg.scriptFooter);
+  set("revealBtn",cfg.revealLabel);set("newRevealBtn",cfg.newRevealLabel);set("status",cfg.revealHint);
+ }).catch(()=>{});
 })();
 </script>
 </body>
