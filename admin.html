@@ -45,19 +45,20 @@ let cfg = {}, sha = "", branch = "main", repo = "", token = "";
 (() => {
   let saved = ""; try { saved = localStorage.getItem("gh_repo") || ""; } catch (_) {}
   const m = location.hostname.match(/^([^.]+)\.github\.io$/);
-  const guess = m ? m[1] + "/" + (location.pathname.split("/")[1] || m[1] + ".github.io") : "";
+  const seg = location.pathname.split("/")[1] || "";
+  const guess = m ? m[1] + "/" + (seg && !/\.html?$/i.test(seg) ? seg : m[1] + ".github.io") : "";
   $("repo").value = saved || guess;
 })();
 
 const b64 = (t) => { let s = ""; new TextEncoder().encode(t).forEach((b) => (s += String.fromCharCode(b))); return btoa(s); };
 const unb64 = (b) => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g, "")), (c) => c.charCodeAt(0)));
 const gh = (path, init = {}) => fetch("https://api.github.com" + path, {
-  ...init, cache: "no-store",
-  headers: { Accept: "application/vnd.github+json", Authorization: "Bearer " + token, "X-GitHub-Api-Version": "2022-11-28", ...(init.headers || {}) },
+  ...init,
+  headers: { Accept: "application/vnd.github+json", Authorization: "Bearer " + token, ...(init.headers || {}) },
 });
 
 async function readFile() {
-  const r = await gh(`/repos/${repo}/contents/${FILE}?ref=${encodeURIComponent(branch)}`);
+  const r = await gh(`/repos/${repo}/contents/${FILE}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`);
   if (!r.ok) throw new Error("ما قدرت أقرأ ملف config.json (" + r.status + ")");
   const j = await r.json();
   sha = j.sha;
@@ -68,7 +69,10 @@ $("loginForm").onsubmit = async (e) => {
   e.preventDefault();
   $("loginBtn").disabled = true; $("loginStatus").textContent = "";
   try {
-    repo = $("repo").value.trim(); token = $("token").value.trim();
+    repo = $("repo").value.trim().replace(/^https?:\/\/github\.com\//i, "").replace(/\/+$/, "");
+    token = $("token").value.replace(/[^\x21-\x7E]/g, "");
+    if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) throw new Error("اكتب المستودع بهذا الشكل: اسم-الحساب/اسم-المشروع");
+    if (!token) throw new Error("الصق التوكن");
     const r = await gh(`/repos/${repo}`);
     if (r.status === 401) throw new Error("التوكن غير صحيح أو منتهي");
     if (!r.ok) throw new Error("ما لقيت المستودع، تأكد من الاسم والصلاحيات");
@@ -79,7 +83,7 @@ $("loginForm").onsubmit = async (e) => {
     try { localStorage.setItem("gh_repo", repo); } catch (_) {}
     render();
   } catch (err) {
-    $("loginStatus").textContent = "❌ " + err.message;
+    $("loginStatus").textContent = "❌ " + (err instanceof TypeError ? "تعذر الاتصال بـ GitHub، تأكد من الإنترنت وحاول مرة ثانية" : err.message);
   } finally { $("loginBtn").disabled = false; }
 };
 
@@ -112,7 +116,7 @@ $("saveBtn").onclick = async () => {
     sha = (await r.json()).content.sha;
     $("saveStatus").textContent = "✅ تم الحفظ. التعديلات تظهر في الموقع خلال دقيقة تقريباً";
   } catch (err) {
-    $("saveStatus").textContent = "❌ " + err.message;
+    $("saveStatus").textContent = "❌ " + (err instanceof TypeError ? "تعذر الاتصال بـ GitHub" : err.message);
   } finally { $("saveBtn").disabled = false; }
 };
 </script>
