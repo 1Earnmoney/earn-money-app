@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#11101a">
+<title>تفعيل الاسكربت</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .script-wrap{max-width:480px}
+  .eyebrow{color:var(--muted-foreground);font-size:.82rem;letter-spacing:.08em}
+  .field input{margin-bottom:4px}
+  .field input:focus{outline:2px solid var(--gold);outline-offset:1px}
+  .result-panel{display:none;text-align:center}
+  .result-panel.show{display:block}
+  .apple-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:18px 0}
+  .apple{min-height:54px;border:1px solid var(--border);border-radius:12px;background:var(--muted);font-size:1.5rem}
+  .apple.revealed{border-color:var(--gold);background:color-mix(in oklch,var(--gold) 15%,var(--card))}
+  .status{min-height:26px}
+  .note{font-size:.78rem;line-height:1.8;color:var(--muted-foreground)}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<main class="wrap script-wrap">
+  <h1>SCRIPT APPLE</h1>
+  <div class="badge">🔐 تفعيل الدخول إلى الاسكربت</div>
+
+  <section class="form stack" id="activation">
+    <p class="eyebrow">أدخل بيانات التفعيل للمتابعة</p>
+    <label class="field">
+      <span>أدخل الـ ID الخاص بك</span>
+      <input id="userId" inputmode="numeric" autocomplete="off" placeholder="مثال: 12345678">
+    </label>
+    <label class="field">
+      <span>أدخل كود التفعيل</span>
+      <input id="activationCode" type="password" autocomplete="off" placeholder="كود التفعيل">
+    </label>
+    <button class="btn gold" id="activateBtn">دخول الاسكربت 🚀</button>
+    <p class="status" id="activationStatus" aria-live="polite"></p>
+  </section>
+
+  <section class="card result-panel" id="scriptPanel">
+    <p class="eyebrow">APPLE OF FORTUNE</p>
+    <h2>تم تفعيل الدخول</h2>
+    <p class="muted">ID: <strong id="shownId"></strong></p>
+    <p class="note">اختر خانة لكشف رمز عشوائي. هذه محاكاة ترفيهية فقط وليست توقعاً لنتائج أي منصة.</p>
+    <div class="apple-grid" id="appleGrid"></div>
+    <p class="status" id="revealStatus" aria-live="polite">اضغط على إحدى الخانات</p>
+    <div class="stack">
+      <button class="btn gold" id="resetBtn">إعادة ↻</button>
+      <button class="btn ghost" id="backBtn">تسجيل خروج</button>
+    </div>
+  </section>
+
+  <p class="foot">© SCRIPT APPLE • النتائج عشوائية وغير مرتبطة بأي منصة خارجية</p>
+</main>
+<script>
+(() => {
+  "use strict";
+  const ACTIVATION_CODE = "sport267";
+  const $ = (id) => document.getElementById(id);
+  const activation = $("activation");
+  const panel = $("scriptPanel");
+  let opened = new Set();
+
+  function makeGrid() {
+    const grid = $("appleGrid");
+    grid.textContent = "";
+    opened = new Set();
+    $("revealStatus").textContent = "اضغط على إحدى الخانات";
+    for (let i = 0; i < 10; i++) {
+      const button = document.createElement("button");
+      button.className = "apple";
+      button.type = "button";
+      button.textContent = "？";
+      button.setAttribute("aria-label", "كشف الخانة " + (i + 1));
+      button.addEventListener("click", () => {
+        if (opened.has(i)) return;
+        opened.add(i);
+        button.classList.add("revealed");
+        button.textContent = Math.random() < 0.5 ? "🍎" : "💣";
+        $("revealStatus").textContent = "تم الكشف — نتيجة عشوائية";
+        button.disabled = true;
+      });
+      grid.appendChild(button);
+    }
+  }
+
+  $("activateBtn").addEventListener("click", () => {
+    const id = $("userId").value.trim();
+    const code = $("activationCode").value.trim();
+    if (!id) {
+      $("activationStatus").textContent = "⚠️ أدخل الـ ID أولاً";
+      $("userId").focus();
+      return;
+    }
+    if (code !== ACTIVATION_CODE) {
+      $("activationStatus").textContent = "❌ كود التفعيل غير صحيح";
+      $("activationCode").focus();
+      return;
+    }
+    $("shownId").textContent = id;
+    $("activationStatus").textContent = "";
+    activation.classList.add("hidden");
+    panel.classList.add("show");
+    makeGrid();
+  });
+
+  $("resetBtn").addEventListener("click", makeGrid);
+  $("backBtn").addEventListener("click", () => {
+    panel.classList.remove("show");
+    activation.classList.remove("hidden");
+    $("activationCode").value = "";
+    $("activationStatus").textContent = "";
+  });
+})();
+</script>
+</body>
+</html>

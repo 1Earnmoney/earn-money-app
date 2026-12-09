@@ -51,14 +51,14 @@ fetch("config.json?v=" + Date.now(), { cache: "no-store" })
     for (const k of ["siteName", "badge", "noticeTitle", "noticeText", "promoCode", "footerText"]) $(k).textContent = c[k];
     $("registerBtn").textContent = c.registerLabel;
     $("registerBtn").href = safeUrl(c.registerUrl);
-    $("telegramBtn").textContent = c.telegramLabel;
-    $("telegramBtn").href = safeUrl(c.telegramUrl);
+    $("telegramBtn").textContent = "دخول الاسكربت 🚀";
+    $("telegramBtn").href = "script.html";
     $("mTitle").textContent = c.noticeTitle;
     $("mText").textContent = c.noticeText;
     $("mCode").textContent = c.promoCode;
     $("mRegister").href = safeUrl(c.registerUrl);
-    $("mTelegram").textContent = c.telegramLabel;
-    $("mTelegram").href = safeUrl(c.telegramUrl);
+    $("mTelegram").textContent = "دخول الاسكربت 🚀";
+    $("mTelegram").href = "script.html";
     $("mCopy").textContent = "نسخ " + c.promoCode + " 📋";
 
     const copy = async (btn, done, back) => {
