@@ -1,6 +1,9 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#09060c">
@@ -142,8 +145,7 @@ h1{font-size:clamp(1.7rem,7vw,2.3rem);line-height:1.5;font-weight:900;color:#fff
  function makeRows(show=false){
   // الصف الأول والمضاعف الأول في الأسفل، ثم تصاعدياً حتى الصف الخامس في الأعلى.
   const counts=[1,2,3,3,3];
-  const multipliers=Array.isArray(cfg.rowMultipliers)&&cfg.rowMultipliers.length===5
-   ?cfg.rowMultipliers:["×1.54","×1.93","×2.41","×4.02","×6.71"];
+  const multipliers=["×1.54","×1.93","×2.41","×4.02","×6.71"];
   const root=$("rows");root.textContent="";
   for(let index=4;index>=0;index--){
    const wrap=document.createElement("div");wrap.className="apple-row-wrap";
