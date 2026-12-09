@@ -35,12 +35,12 @@
   "codeErrorMessage": "تأكد من كود التفعيل وحاول مرة ثانية.",
   "activationTitle": "تفعيل الدخول إلى الاسكربت",
   "gameTitle": "كشف التفاح",
-  "gameHint": "ترتيب عشوائي للعرض فقط، وليس توقعاً لنتائج أي منصة.",
+  "gameHint": "اضغط زر اكشف لتظهر لك التفاحات في خمسة صفوف.",
   "resetMessage": "جارٍ تجهيز كشف جديد...",
   "revealLabel": "🔍 اكشف",
   "newRevealLabel": "✨ اكشف جديد",
-  "revealHint": "تم عرض ترتيب التفاحات",
+  "revealHint": "اضغط زر اكشف لإظهار التفاحات",
   "revealLoadingText": "⏳ انتظر {seconds} ثواني...",
-  "revealReadyText": "✅ ظهر ترتيب جديد",
+  "revealReadyText": "✅ تم الكشف عن الترتيب",
   "rowLabel": "الصف"
 }
