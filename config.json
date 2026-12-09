@@ -1,10 +1,10 @@
 {
   "siteName": "geftsport",
   "badge": "مرحباً بك في geftsport",
-  "noticeTitle": "أهلاً بك",
-  "noticeText": "سجل الآن واستمتع بتجربة الموقع.",
-  "promoCode": "SPORT",
-  "platformName": "المنصة",
+  "noticeTitle": "⚠️ تنبيه هام",
+  "noticeText": "الاسكربت يعمل فقط على منصة {platform} والحسابات المسجلة بالبرومو كود الخاص بنا {promo} لضمان التشغيل الصحيح",
+  "promoCode": "HMA10",
+  "platformName": "AzimutBet",
   "registerUrl": "https://example.com",
   "registerLabel": "التسجيل الآن",
   "telegramUrl": "",
@@ -42,5 +42,15 @@
   "revealHint": "اضغط زر اكشف لإظهار التفاحات",
   "revealLoadingText": "⏳ انتظر {seconds} ثواني...",
   "revealReadyText": "✅ تم الكشف عن الترتيب",
-  "rowLabel": "الصف"
+  "rowLabel": "الصف",
+  "rowMultipliers": [
+    "×1.54",
+    "×1.93",
+    "×2.41",
+    "×4.02",
+    "×6.71"
+  ],
+  "rowOrder": "bottom-to-top",
+  "noticeEnabled": true,
+  "noticeIcon": "⚠️"
 }

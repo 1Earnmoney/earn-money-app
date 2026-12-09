@@ -35,7 +35,8 @@ const $ = (id) => document.getElementById(id);
 const FILE = "config.json";
 const LABELS = {
   siteName: "اسم الموقع", badge: "الشريط العلوي", noticeTitle: "عنوان التنبيه",
-  noticeText: "نص التنبيه", promoCode: "كود البرومو", platformName: "اسم المنصة",
+  noticeText: "نص التنبيه (استخدم {platform} لاسم المنصة و {promo} لكود البرومو)", promoCode: "كود البرومو داخل تنبيه الاسكربت", platformName: "اسم المنصة داخل تنبيه الاسكربت",
+  noticeEnabled: "إظهار التنبيه في أعلى الاسكربت (true/false)", noticeIcon: "أيقونة التنبيه (إيموجي)",
   registerUrl: "رابط التسجيل", registerLabel: "نص زر التسجيل",
   telegramUrl: "رابط قديم (غير مستخدم)", telegramLabel: "نص قديم (غير مستخدم)", footerText: "النص السفلي",
   scriptName: "اسم الاسكربت", scriptSubtitle: "وصف الاسكربت", scriptButtonLabel: "نص زر دخول الاسكربت",
