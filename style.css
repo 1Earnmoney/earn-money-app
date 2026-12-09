@@ -38,3 +38,32 @@ h2{font-size:1.25rem;font-weight:700;color:var(--gold);margin-bottom:8px}
 .center{min-height:100vh;display:flex;align-items:center;justify-content:center}
 .status{text-align:center;font-weight:700}
 .loading{text-align:center;color:var(--muted-foreground)}
+
+
+/* Script interface */
+.script-wrap{max-width:520px}
+.script-hero{display:flex;align-items:center;justify-content:center;gap:10px}
+.script-logo{width:46px;height:46px;display:grid;place-items:center;border-radius:15px;
+  background:color-mix(in oklch,var(--gold) 16%,var(--card));border:1px solid var(--border);font-size:1.55rem}
+.script-subtitle{color:var(--muted-foreground);text-align:center;line-height:1.8}
+.script-card{background:linear-gradient(145deg,var(--card),color-mix(in oklch,var(--primary) 8%,var(--card)));
+  border:1px solid var(--border);border-radius:20px;padding:20px}
+.script-topline{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:999px;
+  background:var(--muted);border:1px solid var(--border);font-size:.8rem}
+.apple-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:20px 0}
+.apple-cell{aspect-ratio:1;border:1px solid var(--border);border-radius:15px;background:
+  linear-gradient(145deg,color-mix(in oklch,var(--muted) 90%,white),var(--muted));
+  color:var(--foreground);font-size:1.65rem;cursor:pointer;transition:transform .18s,border-color .18s,background .18s}
+.apple-cell:not(:disabled):active{transform:scale(.94)}
+.apple-cell:disabled{cursor:default;opacity:1}
+.apple-cell.safe{border-color:#3caa78;background:color-mix(in oklch,#3caa78 17%,var(--card));animation:pop .25s ease}
+.apple-cell.bomb{border-color:#e05252;background:color-mix(in oklch,#e05252 20%,var(--card));animation:shake .35s ease}
+@keyframes pop{50%{transform:scale(1.08)}}
+@keyframes shake{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
+.script-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.result-banner{padding:12px;border-radius:13px;text-align:center;font-weight:900;background:var(--muted);border:1px solid var(--border)}
+.result-banner.win{color:#50c58d;border-color:#50c58d}
+.result-banner.loss{color:#ff7777;border-color:#ff7777}
+.field input:focus,.field textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+@media(max-width:360px){.apple-grid{gap:7px}.apple-cell{border-radius:11px}}

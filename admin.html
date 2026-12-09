@@ -37,7 +37,25 @@ const LABELS = {
   siteName: "اسم الموقع", badge: "الشريط العلوي", noticeTitle: "عنوان التنبيه",
   noticeText: "نص التنبيه", promoCode: "كود البرومو", platformName: "اسم المنصة",
   registerUrl: "رابط التسجيل", registerLabel: "نص زر التسجيل",
-  telegramUrl: "رابط السكربت (اتركه كما هو؛ يفتح script.html)", telegramLabel: "نص زر السكربت", footerText: "النص السفلي",
+  telegramUrl: "رابط قديم (غير مستخدم)", telegramLabel: "نص قديم (غير مستخدم)", footerText: "النص السفلي",
+  scriptName: "اسم الاسكربت", scriptSubtitle: "وصف الاسكربت", scriptButtonLabel: "نص زر دخول الاسكربت",
+  activationCode: "كود التفعيل", gridCount: "عدد خانات التفاح (5 إلى 20)",
+  bombCount: "عدد الخانات الخاسرة", resetDelay: "وقت إعادة الجولة بعد الخسارة بالمللي ثانية",
+  winMessage: "رسالة الفوز", loseMessage: "رسالة الخسارة", scriptFooter: "النص أسفل الاسكربت",
+  showId: "عرض ID داخل الاسكربت (true/false)",
+  scriptVersion: "إصدار الاسكربت", scriptIcon: "أيقونة الاسكربت (إيموجي)",
+  scriptRegisterLabel: "نص زر التسجيل داخل صفحة الاسكربت",
+  scriptRegisterUrl: "رابط التسجيل داخل صفحة الاسكربت",
+  idPlaceholder: "النص داخل خانة ID", codePlaceholder: "النص داخل خانة كود التفعيل",
+  activateLabel: "نص زر التفعيل",
+  idErrorTitle: "عنوان رسالة خطأ ID", idErrorMessage: "نص رسالة خطأ ID",
+  idErrorButton: "نص زر إغلاق رسالة الخطأ",
+  codeErrorTitle: "عنوان خطأ كود التفعيل", codeErrorMessage: "نص خطأ كود التفعيل",
+  activationTitle: "عنوان صفحة التفعيل", gameTitle: "عنوان اللعبة",
+  gameHint: "وصف وتعليمات صفحة الكشف", resetMessage: "رسالة إعادة الجولة",
+  revealLabel: "نص زر اكشف", newRevealLabel: "نص زر اكشف جديد",
+  revealHint: "الرسالة قبل الكشف", revealLoadingText: "رسالة العد التنازلي (استخدم {seconds})",
+  revealReadyText: "الرسالة بعد الكشف",
 };
 let cfg = {}, sha = "", branch = "main", repo = "", token = "";
 
@@ -88,8 +106,9 @@ function render() {
   for (const k of Object.keys(LABELS)) {
     const label = document.createElement("label"); label.className = "field";
     const span = document.createElement("span"); span.textContent = LABELS[k];
-    const input = document.createElement(k === "noticeText" ? "textarea" : "input");
-    if (k === "noticeText") input.rows = 3;
+    const longFields = ["noticeText", "scriptSubtitle", "scriptFooter", "idErrorMessage", "codeErrorMessage", "gameHint", "resetMessage", "revealHint", "revealLoadingText", "revealReadyText"];
+    const input = document.createElement(longFields.includes(k) ? "textarea" : "input");
+    if (longFields.includes(k)) input.rows = 3;
     input.dir = "auto"; input.value = cfg[k] ?? "";
     input.oninput = () => (cfg[k] = input.value);
     label.append(span, input); box.append(label);
