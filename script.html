@@ -41,12 +41,12 @@ h1{font-size:clamp(1.7rem,7vw,2.3rem);line-height:1.5;font-weight:900;color:#fff
 .reveal-head{display:flex;justify-content:space-between;gap:10px;color:#c8bfd0;font-size:.9rem}
 .reveal-card h2{color:white;font-size:1.6rem;margin:20px 0 4px}
 .hint{color:#a99eaf;line-height:1.7;margin:0 0 20px}
-.rows{display:flex;flex-direction:column;gap:12px;margin:20px 0}
-.apple-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;padding:10px;border:1px solid #392538;border-radius:18px;background:#0c0811}
-.apple-slot{aspect-ratio:1;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#341528,#1b1020);font-size:clamp(1.5rem,7vw,2.15rem);animation:appleIn .35s ease both}
-.apple-slot.eaten{background:linear-gradient(145deg,#3d1729,#1d101b);border:1px solid #b63d5b;filter:drop-shadow(0 0 8px #ff245b55)}
-@keyframes appleIn{from{opacity:0;transform:scale(.65) rotate(-12deg)}to{opacity:1;transform:scale(1) rotate(0)}}
-.row-caption{color:#d9c9d8;font-size:.78rem;margin-top:5px}
+.rows{display:flex;flex-direction:column;gap:5px;margin:16px 0}
+.apple-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:5px 7px;border:1px solid #343342;border-radius:15px;background:linear-gradient(110deg,#171824,#11121c)}
+.apple-slot{aspect-ratio:1;min-width:0;border-radius:11px;display:grid;place-items:center;background:linear-gradient(145deg,#252637,#191a27);border:1px solid #3a3c4e;pointer-events:none;user-select:none;animation:appleIn .3s ease both}
+.apple-slot img{width:88%;height:88%;object-fit:contain;display:block;filter:drop-shadow(0 3px 5px #0006)}
+.apple-slot.covered{background:linear-gradient(145deg,#202231,#151722);border-color:#343749}
+@keyframes appleIn{from{opacity:0;transform:scale(.7) translateY(5px)}to{opacity:1;transform:scale(1) translateY(0)}}
 .status{min-height:28px;color:#ffd34e;font-weight:800}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .actions .main-btn{min-height:65px;font-size:1.03rem;border-radius:20px}
@@ -77,7 +77,7 @@ h1{font-size:clamp(1.7rem,7vw,2.3rem);line-height:1.5;font-weight:900;color:#fff
   <p class="status" id="status" aria-live="polite">اضغط اكشف لعرض الترتيب</p>
   <div class="actions">
    <button class="main-btn" id="revealBtn">🔍 اكشف</button>
-   <button class="main-btn" id="newRevealBtn" disabled>✨ اكشف جديد</button>
+   <button class="main-btn" id="newRevealBtn" hidden>✨ اكشف جديد</button>
   </div>
  </section>
  <footer class="small-footer" id="scriptFooter">APPLE OF FORTUNE</footer>
@@ -106,32 +106,46 @@ h1{font-size:clamp(1.7rem,7vw,2.3rem);line-height:1.5;font-weight:900;color:#fff
  function error(title,msg){set("errorTitle",title);set("errorMessage",msg);set("errorClose",cfg.idErrorButton||"حسناً");$("errorModal").hidden=false;}
  $("errorClose").addEventListener("click",()=>$("errorModal").hidden=true);
  $("errorModal").addEventListener("click",e=>{if(e.target===$("errorModal"))$("errorModal").hidden=true});
- function makeRows(){
+ function makeRows(show=false){
   const counts=[1,2,3,3,3],root=$("rows");root.textContent="";
   counts.forEach((amount,index)=>{
-   const row=document.createElement("div");
    const line=document.createElement("div");line.className="apple-row";
    const positions=new Set();while(positions.size<amount)positions.add(Math.floor(Math.random()*5));
    for(let col=0;col<5;col++){
-    const apple=document.createElement("div");apple.className="apple-slot"+(positions.has(col)?" eaten":"");
-    if(positions.has(col)){
-     apple.classList.add("eaten");apple.title="تفاحة متآكلة";
-     apple.innerHTML='<svg viewBox="0 0 64 64" width="42" height="42" aria-label="تفاحة متآكلة"><path d="M33 15c-1-7 3-11 9-13" fill="none" stroke="#ffd34e" stroke-width="4" stroke-linecap="round"/><path d="M31 16C19 7 9 14 10 25C-1 32 7 55 23 58c5 1 7-2 10-2s6 3 11 1c10-3 16-17 12-27-3-8-11-12-19-10-3 1-4 1-6-4Z" fill="#ff245b" stroke="#ffd34e" stroke-width="3"/><path d="M10 30c-5 1-7 7-4 11 3 4 7 3 10 0-3-3-4-7-6-11Z" fill="#100812"/><path d="M21 18c-4-5-10-3-11 2" fill="none" stroke="#ff9aab" stroke-width="3" stroke-linecap="round"/></svg>';
-    } else { apple.textContent="🍏"; }
-    line.appendChild(apple);
+    const tile=document.createElement("div");
+    tile.className="apple-slot"+(show?"":" covered");
+    if(show){
+     const img=document.createElement("img");
+     img.src=positions.has(col)?"apple-eaten.png":"apple-normal.png";
+     img.alt=positions.has(col)?"تفاحة متآكلة":"تفاحة سليمة";
+     tile.appendChild(img);
+    } else {
+     tile.textContent="✦";
+     tile.style.color="#77798b";
+     tile.style.fontSize="1.15rem";
+    }
+    line.appendChild(tile);
    }
-   const caption=document.createElement("div");caption.className="row-caption";caption.textContent="الصف "+(index+1);
-   row.append(line,caption);root.appendChild(row);
+   root.appendChild(line);
   });
  }
  function reveal(){
-  makeRows();hasReveal=true;$("newRevealBtn").disabled=false;set("status",cfg.revealReadyText||"تم الكشف");
+  makeRows(true);hasReveal=true;
+  $("revealBtn").hidden=true;
+  $("newRevealBtn").hidden=false;
+  $("newRevealBtn").disabled=false;
+  set("status",cfg.revealReadyText||"✅ تم الكشف");
  }
  function startNewReveal(){
   if(timer)return;
-  remaining=3;$("newRevealBtn").disabled=true;$("revealBtn").disabled=true;
-  const tick=()=>{set("status",(cfg.revealLoadingText||"انتظر {seconds} ثواني...").replace("{seconds}",remaining));remaining--;
-   if(remaining<0){clearInterval(timer);timer=null;$("revealBtn").disabled=false;reveal();}
+  remaining=3;$("newRevealBtn").disabled=true;
+  const tick=()=>{
+   set("status",(cfg.revealLoadingText||"⏳ انتظر {seconds} ثواني...").replace("{seconds}",remaining));
+   remaining--;
+   if(remaining<0){
+    clearInterval(timer);timer=null;
+    reveal();
+   }
   };
   tick();timer=setInterval(tick,1000);
  }
@@ -141,7 +155,10 @@ h1{font-size:clamp(1.7rem,7vw,2.3rem);line-height:1.5;font-weight:900;color:#fff
   if(code!==String(cfg.activationCode)){error(cfg.codeErrorTitle,cfg.codeErrorMessage);return;}
   set("shownId",cfg.showId===false||cfg.showId==="false"?"تم التفعيل":id);
   $("activation").hidden=true;$("registerBox").hidden=true;$("revealPanel").hidden=false;
-  $("revealBtn").disabled=false;$("newRevealBtn").disabled=true;set("status",cfg.revealHint||"اضغط اكشف لعرض الترتيب");
+  makeRows(false);
+  $("revealBtn").hidden=false;$("revealBtn").disabled=false;
+  $("newRevealBtn").hidden=true;$("newRevealBtn").disabled=false;
+  set("status",cfg.revealHint||"اضغط زر اكشف لإظهار التفاحات");
  }
  $("activateBtn").addEventListener("click",activate);
  $("userId").addEventListener("keydown",e=>{if(e.key==="Enter")$("activationCode").focus()});
